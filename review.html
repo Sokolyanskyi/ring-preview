@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring FX review — smartess-app</title>
+<link rel="stylesheet" id="cssLink" href="../smartess-app/web/app/globals.css?v=1">
+<script>document.getElementById("cssLink").href = "../smartess-app/web/app/globals.css?v=" + Date.now();</script>
+<style>
+  html, body { margin:0; min-height:100vh; }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:var(--bg); background-attachment:fixed; color:var(--text); font:14px/1.4 system-ui, sans-serif; overflow:hidden; }
+  .rv-wrap { width:min(92vw, 520px); padding:10px 0; }
+  .rv-stage { display:flex; align-items:center; justify-content:center; min-height:300px; }
+  .rv-stage .hero { width:100%; box-sizing:border-box; margin-bottom:0; }
+  body[data-z] .rv-stage { zoom:1.4; }
+  .rv-bar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--card); border:1px solid var(--line); border-radius:14px; width:min(92vw, 520px); box-sizing:border-box; }
+  .rv-bar button { background:var(--card-2); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:6px 13px; cursor:pointer; font:inherit; }
+  .rv-bar button:hover { border-color:var(--hover-line); }
+  .rv-name { flex:1; text-align:center; font:12px ui-monospace, monospace; color:var(--muted); }
+  .rv-name b { color:var(--text); font-size:14px; }
+  .rv-states { display:flex; gap:6px; }
+  .rv-states button.active { border-color:var(--green); color:var(--green); }
+  .rv-keys { position:fixed; bottom:8px; color:var(--muted-2); font-size:11px; }
+  .grip { display:none !important; }
+</style>
+</head>
+<body data-state="chg">
+<div class="rv-wrap"><div class="rv-stage">    <section class="hero card" id="heroCard" data-block="hero"><button type="button" class="grip" aria-label="Переместить блок" data-i18n-aria="common.grip"><i></i><i></i></button>
+      <canvas id="radBg" aria-hidden="true"></canvas>
+      <i class="cloud-src" id="heroCloudSrc" hidden aria-hidden="true"></i>
+      <div class="ring" id="ring" style="--p:42">
+        <i class="ring-fx" aria-hidden="true"></i>
+        <i class="ring-fx2" aria-hidden="true"></i>
+        <i class="ring-fx3" aria-hidden="true"></i>
+        <i class="ring-fx4" aria-hidden="true"></i>
+        <i class="ring-fx5" aria-hidden="true"></i>
+        <i class="ring-arc" aria-hidden="true"></i>
+        <i class="ring-glow" aria-hidden="true"></i>
+        <svg class="ring-worm" viewBox="0 0 100 100" aria-hidden="true"><path class="worm-track" pathLength="100" d="M 96.00 50.00 C 97.11 55.87 97.66 63.14 95.83 68.98 C 94.00 74.82 89.72 81.08 85.03 85.03 C 80.34 88.98 73.52 91.29 67.68 92.69 C 61.84 94.08 55.74 93.77 50.00 93.40 C 44.26 93.03 38.67 92.26 33.24 90.47 C 27.80 88.67 21.85 86.36 17.38 82.62 C 12.90 78.89 8.62 73.50 6.39 68.06 C 4.16 62.63 3.63 55.87 4.00 50.00 C 4.37 44.13 6.35 38.26 8.61 32.86 C 10.87 27.45 13.75 22.14 17.57 17.57 C 21.40 13.01 26.15 8.17 31.56 5.47 C 36.96 2.78 44.01 1.03 50.00 1.40 C 55.99 1.77 62.52 4.60 67.52 7.69 C 72.53 10.79 76.42 15.63 80.02 19.98 C 83.63 24.32 86.51 28.77 89.17 33.78 C 91.83 38.78 94.89 44.13 96.00 50.00 Z"/><path class="worm-fill" pathLength="100" d="M 96.00 50.00 C 97.11 55.87 97.66 63.14 95.83 68.98 C 94.00 74.82 89.72 81.08 85.03 85.03 C 80.34 88.98 73.52 91.29 67.68 92.69 C 61.84 94.08 55.74 93.77 50.00 93.40 C 44.26 93.03 38.67 92.26 33.24 90.47 C 27.80 88.67 21.85 86.36 17.38 82.62 C 12.90 78.89 8.62 73.50 6.39 68.06 C 4.16 62.63 3.63 55.87 4.00 50.00 C 4.37 44.13 6.35 38.26 8.61 32.86 C 10.87 27.45 13.75 22.14 17.57 17.57 C 21.40 13.01 26.15 8.17 31.56 5.47 C 36.96 2.78 44.01 1.03 50.00 1.40 C 55.99 1.77 62.52 4.60 67.52 7.69 C 72.53 10.79 76.42 15.63 80.02 19.98 C 83.63 24.32 86.51 28.77 89.17 33.78 C 91.83 38.78 94.89 44.13 96.00 50.00 Z"/></svg>
+        <svg class="ring-squiggle" viewBox="0 0 100 100" aria-hidden="true"><path class="ring-squiggle-track" d="M 96.4 50 C 96.93 51.516 97.537 53.121 97.765 54.704 C 97.993 56.288 98.025 57.949 97.769 59.502 C 97.513 61.055 96.905 62.589 96.228 64.023 C 95.55 65.457 94.595 66.798 93.705 68.103 C 92.816 69.409 91.836 70.638 90.89 71.856 C 89.945 73.075 89.017 74.27 88.033 75.413 C 87.049 76.556 86.049 77.672 84.989 78.715 C 83.929 79.758 82.789 80.713 81.671 81.671 C 80.552 82.628 79.382 83.488 78.28 84.459 C 77.177 85.43 76.118 86.412 75.054 87.495 C 73.989 88.578 73.005 89.812 71.892 90.958 C 70.78 92.103 69.661 93.395 68.378 94.369 C 67.096 95.343 65.682 96.261 64.198 96.803 C 62.713 97.345 61.067 97.583 59.472 97.62 C 57.878 97.657 56.21 97.319 54.631 97.024 C 53.053 96.729 51.508 96.219 50 95.85 C 48.492 95.481 47.045 95.122 45.586 94.813 C 44.128 94.504 42.69 94.29 41.249 93.996 C 39.808 93.702 38.365 93.422 36.941 93.049 C 35.517 92.675 34.115 92.219 32.704 91.756 C 31.293 91.293 29.91 90.767 28.476 90.269 C 27.041 89.771 25.574 89.308 24.096 88.768 C 22.618 88.228 21.043 87.741 19.61 87.03 C 18.178 86.318 16.696 85.533 15.501 84.499 C 14.306 83.465 13.241 82.197 12.44 80.825 C 11.639 79.452 11.135 77.819 10.694 76.263 C 10.254 74.707 10.096 73.029 9.798 71.488 C 9.5 69.948 9.287 68.455 8.908 67.021 C 8.529 65.587 8.035 64.257 7.527 62.884 C 7.018 61.511 6.369 60.181 5.855 58.781 C 5.342 57.381 4.822 55.95 4.446 54.487 C 4.071 53.023 3.808 51.516 3.6 50 C 3.392 48.484 3.279 46.945 3.2 45.391 C 3.122 43.837 3.05 42.251 3.128 40.677 C 3.206 39.102 3.298 37.474 3.669 35.946 C 4.041 34.418 4.574 32.875 5.356 31.508 C 6.138 30.141 7.228 28.876 8.36 27.743 C 9.491 26.609 10.901 25.671 12.145 24.706 C 13.39 23.741 14.702 22.924 15.825 21.953 C 16.947 20.982 17.931 19.989 18.879 18.879 C 19.828 17.77 20.607 16.506 21.518 15.294 C 22.429 14.082 23.304 12.752 24.347 11.608 C 25.391 10.463 26.539 9.358 27.779 8.427 C 29.018 7.496 30.393 6.717 31.783 6.02 C 33.173 5.323 34.643 4.751 36.12 4.245 C 37.598 3.738 39.114 3.277 40.647 2.979 C 42.18 2.681 43.759 2.448 45.318 2.46 C 46.877 2.471 48.476 2.681 50 3.05 C 51.524 3.419 53.026 4.079 54.464 4.671 C 55.903 5.263 57.253 6.049 58.632 6.604 C 60.012 7.158 61.324 7.661 62.741 7.999 C 64.158 8.337 65.616 8.447 67.135 8.633 C 68.654 8.819 70.292 8.832 71.853 9.115 C 73.415 9.399 75.047 9.734 76.503 10.335 C 77.96 10.936 79.351 11.771 80.592 12.723 C 81.833 13.676 82.923 14.864 83.949 16.051 C 84.975 17.238 85.883 18.542 86.746 19.843 C 87.609 21.144 88.426 22.478 89.127 23.856 C 89.828 25.234 90.468 26.655 90.952 28.111 C 91.436 29.566 91.76 31.095 92.031 32.59 C 92.302 34.086 92.374 35.617 92.577 37.085 C 92.779 38.552 92.912 39.977 93.248 41.398 C 93.583 42.818 94.063 44.175 94.588 45.608 C 95.113 47.042 95.87 48.484 96.4 50"/><path class="ring-squiggle-path" pathLength="100" d="M 96.4 50 C 96.93 51.516 97.537 53.121 97.765 54.704 C 97.993 56.288 98.025 57.949 97.769 59.502 C 97.513 61.055 96.905 62.589 96.228 64.023 C 95.55 65.457 94.595 66.798 93.705 68.103 C 92.816 69.409 91.836 70.638 90.89 71.856 C 89.945 73.075 89.017 74.27 88.033 75.413 C 87.049 76.556 86.049 77.672 84.989 78.715 C 83.929 79.758 82.789 80.713 81.671 81.671 C 80.552 82.628 79.382 83.488 78.28 84.459 C 77.177 85.43 76.118 86.412 75.054 87.495 C 73.989 88.578 73.005 89.812 71.892 90.958 C 70.78 92.103 69.661 93.395 68.378 94.369 C 67.096 95.343 65.682 96.261 64.198 96.803 C 62.713 97.345 61.067 97.583 59.472 97.62 C 57.878 97.657 56.21 97.319 54.631 97.024 C 53.053 96.729 51.508 96.219 50 95.85 C 48.492 95.481 47.045 95.122 45.586 94.813 C 44.128 94.504 42.69 94.29 41.249 93.996 C 39.808 93.702 38.365 93.422 36.941 93.049 C 35.517 92.675 34.115 92.219 32.704 91.756 C 31.293 91.293 29.91 90.767 28.476 90.269 C 27.041 89.771 25.574 89.308 24.096 88.768 C 22.618 88.228 21.043 87.741 19.61 87.03 C 18.178 86.318 16.696 85.533 15.501 84.499 C 14.306 83.465 13.241 82.197 12.44 80.825 C 11.639 79.452 11.135 77.819 10.694 76.263 C 10.254 74.707 10.096 73.029 9.798 71.488 C 9.5 69.948 9.287 68.455 8.908 67.021 C 8.529 65.587 8.035 64.257 7.527 62.884 C 7.018 61.511 6.369 60.181 5.855 58.781 C 5.342 57.381 4.822 55.95 4.446 54.487 C 4.071 53.023 3.808 51.516 3.6 50 C 3.392 48.484 3.279 46.945 3.2 45.391 C 3.122 43.837 3.05 42.251 3.128 40.677 C 3.206 39.102 3.298 37.474 3.669 35.946 C 4.041 34.418 4.574 32.875 5.356 31.508 C 6.138 30.141 7.228 28.876 8.36 27.743 C 9.491 26.609 10.901 25.671 12.145 24.706 C 13.39 23.741 14.702 22.924 15.825 21.953 C 16.947 20.982 17.931 19.989 18.879 18.879 C 19.828 17.77 20.607 16.506 21.518 15.294 C 22.429 14.082 23.304 12.752 24.347 11.608 C 25.391 10.463 26.539 9.358 27.779 8.427 C 29.018 7.496 30.393 6.717 31.783 6.02 C 33.173 5.323 34.643 4.751 36.12 4.245 C 37.598 3.738 39.114 3.277 40.647 2.979 C 42.18 2.681 43.759 2.448 45.318 2.46 C 46.877 2.471 48.476 2.681 50 3.05 C 51.524 3.419 53.026 4.079 54.464 4.671 C 55.903 5.263 57.253 6.049 58.632 6.604 C 60.012 7.158 61.324 7.661 62.741 7.999 C 64.158 8.337 65.616 8.447 67.135 8.633 C 68.654 8.819 70.292 8.832 71.853 9.115 C 73.415 9.399 75.047 9.734 76.503 10.335 C 77.96 10.936 79.351 11.771 80.592 12.723 C 81.833 13.676 82.923 14.864 83.949 16.051 C 84.975 17.238 85.883 18.542 86.746 19.843 C 87.609 21.144 88.426 22.478 89.127 23.856 C 89.828 25.234 90.468 26.655 90.952 28.111 C 91.436 29.566 91.76 31.095 92.031 32.59 C 92.302 34.086 92.374 35.617 92.577 37.085 C 92.779 38.552 92.912 39.977 93.248 41.398 C 93.583 42.818 94.063 44.175 94.588 45.608 C 95.113 47.042 95.87 48.484 96.4 50"/></svg>
+        <div class="ring-inner">
+          <div class="soc"><span class="soc-num" id="socNum">42</span><span class="soc-pct">%</span></div>
+          <div class="soc-label" id="socLabel" data-i18n="soc.label">заряд АКБ</div>
+        </div>
+      </div>
+      <div class="hero-info">
+        <div class="mode" id="modeChip"><span class="dot"></span><span id="modeText">Нет данных</span></div>
+        <div class="hero-left" id="leftText">8.4 кВт·ч в резерве</div>
+        <div class="hero-mini" id="battMini">51.2 В · 12.4 А</div>
+        <div class="hero-extra" id="heroExtra"></div>
+      </div></div></div>
+<div class="rv-bar">
+  <button id="prev" title="←">&#9664;</button>
+  <div class="rv-name"><span id="idx"></span> · <b id="fxName"></b></div>
+  <button id="next" title="→">&#9654;</button>
+  <div class="rv-states">
+    <button data-st="chg">заряд</button>
+    <button data-st="dis">разряд</button>
+    <button data-st="float">флоат</button>
+  </div>
+  <button id="zoom">×1.4</button>
+</div>
+<div class="rv-keys">←/→ — эффект, 1/2/3 — состояние, Z — зум</div>
+<script>
+const FX = ["default","waves","halo","nova","pulse","breath","heartbeat","sonar","rays","blinds","windmill","radiation","shutter","meteor","glitch","mirage","flow","swarm","resonance","haze","spiral","rain","echo","noise","starburst","spokes","propeller","gear","top","nest","worm","garland","garlandseq","wormhole","dotted","liquid","circuit","rainbow","orbs","odometer","melt","ember","orrery","layers","implode"];
+const LABELS = { chg: ['Заряд АКБ', '8.4 кВт·ч в резерве'], dis: ['Разряд АКБ', 'в резерве 8.4 кВт·ч'], float: ['Флоат', 'заряд 42 %'] };
+let i = 0, zoomed = false;
+const ring = document.getElementById('ring');
+const hero = document.getElementById('heroCard');
+const chip = document.getElementById('modeChip');
+const params = new URLSearchParams(location.search);
+i = Math.max(0, FX.indexOf(params.get('fx') || 'default'));
+function apply() {
+  const fx = FX[i];
+  const st = document.body.dataset.state;
+  document.documentElement.setAttribute('data-ringfx', fx);
+  ring.className = 'ring ' + (st === 'chg' ? 'charging' : st === 'dis' ? 'discharging' : 'float');
+  hero.classList.remove('mode-charging', 'mode-discharging');
+  if (st === 'chg') hero.classList.add('mode-charging');
+  if (st === 'dis') hero.classList.add('mode-discharging');
+  chip.className = 'mode ' + (st === 'chg' ? 'charging' : st === 'dis' ? 'discharging' : 'idle');
+  document.getElementById('modeText').textContent = LABELS[st][0];
+  document.getElementById('leftText').textContent = LABELS[st][1];
+  ring.style.setProperty('--p', 42);
+  document.getElementById('idx').textContent = (i+1) + '/' + FX.length;
+  document.getElementById('fxName').textContent = fx;
+  history.replaceState(null, '', '?fx=' + fx + '&state=' + st + (zoomed ? '&z=1' : ''));
+  document.querySelectorAll('.rv-states button').forEach(b => b.classList.toggle('active', b.dataset.st === st));
+  if (fx === 'sonar') startSonar(); else stopSonar();
+  if (fx === 'windmill') startMotes(); else stopMotes();
+  if (fx === 'meteor') startSpace(); else stopSpace();
+  if (fx === 'swarm') startFlies(); else stopFlies();
+  if (fx === 'rain') startRain(); else stopRain();
+  if (fx === 'noise') startMx(); else stopMx();
+  if (fx === 'starburst') startBurst(); else stopBurst();
+  if (fx === 'garland') startGarland(); else stopGarland();
+}
+// sonar blips: каждый оборот иглы — новые случайные точки, вспышка на проходе иглы
+let sonar = null;
+function stopSonar() { if (sonar) { sonar.stop(); sonar = null; } }
+function startSonar() {
+  if (sonar) return;
+  const wrap = document.createElement('i');
+  wrap.className = 'sonar-blips';
+  const blips = [];
+  for (let k = 0; k < 4; k++) {
+    const el = document.createElement('i');
+    el.className = 'sonar-blip';
+    wrap.appendChild(el);
+    blips.push({ el, next: Math.random() * 360, armed: true });
+  }
+  ring.appendChild(wrap);
+  let raf = 0;
+  const tick = () => {
+    const spin = document.getAnimations().find(x => x.animationName === 'fxSpin');
+    const ang = spin ? (spin.effect.getComputedTiming().progress || 0) * 360 : (performance.now() / 2600 * 360) % 360;
+    for (const b of blips) {
+      const passed = ((ang - b.next) % 360 + 360) % 360;
+      if (b.armed && passed < 25) {
+        b.armed = false;
+        const r = 0.3 + Math.random() * 0.62;
+        const rad = b.next * Math.PI / 180;
+        b.el.style.left = (50 + Math.cos(rad) * r * 50) + '%';
+        b.el.style.top = (50 + Math.sin(rad) * r * 50) + '%';
+        b.el.style.transition = 'none';
+        b.el.style.opacity = '.95';
+        b.el.style.transform = 'scale(1.25)';
+        void b.el.offsetWidth;
+        b.el.style.transition = 'opacity 1.7s ease-out, transform 1.7s ease-out';
+        b.el.style.opacity = '0';
+        b.el.style.transform = 'scale(1)';
+        b.next = (ang + 70 + Math.random() * 260) % 360;
+      } else if (!b.armed && passed > 40 && passed < 320) {
+        b.armed = true;
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+  sonar = { wrap, stop() { cancelAnimationFrame(raf); wrap.remove(); } };
+}
+// windmill motes: засасываются внутрь при заряде, выдуваются при разряде
+let motes = null;
+function stopMotes() { if (motes) { motes.stop(); motes = null; } }
+function startMotes() {
+  if (motes) return;
+  const wrap = document.createElement('i');
+  wrap.className = 'mill-motes';
+  ring.appendChild(wrap);
+  const RATE = { charge: 45, discharge: 45, float: 350 };
+  let last = 0, alive = 0, raf = 0;
+  const mode = () => ring.classList.contains('charging') ? 'charge' : ring.classList.contains('discharging') ? 'discharge' : 'float';
+  function spawn(m, ringR) {
+    const el = document.createElement('i');
+    el.className = 'mill-mote';
+    wrap.appendChild(el);
+    alive++;
+    const inward = m === 'charge' ? true : m === 'discharge' ? false : Math.random() < .5;
+    const swirl = (inward ? 1 : -1) * (14 + Math.random() * 26);
+    const a0 = Math.random() * 360;
+    const r0 = inward ? ringR * (1.0 + Math.random() * 0.35) : ringR * (0.35 + Math.random() * 0.25);
+    const r1 = inward ? ringR * (0.22 + Math.random() * 0.2) : ringR * (1.05 + Math.random() * 0.35);
+    const dur = 1300 + Math.random() * 900;
+    const kf = [0, .3, .7, 1].map(t => {
+      const r = r0 + (r1 - r0) * t;
+      const a = (a0 + swirl * t) * Math.PI / 180;
+      const scale = .55 + .45 * Math.sin(Math.PI * t);
+      return { transform: 'translate(' + (Math.cos(a) * r) + 'px,' + (Math.sin(a) * r) + 'px) scale(' + scale.toFixed(3) + ')', opacity: (t === 0 || t === 1) ? 0 : (m === 'float' ? .45 : .85), offset: t, easing: 'linear' };
+    });
+    const anim = el.animate(kf, { duration: dur, easing: 'cubic-bezier(.4,0,.6,1)' });
+    anim.onfinish = () => { el.remove(); alive--; };
+  }
+  function tick(now) {
+    if (!wrap.isConnected) return;
+    const m = mode();
+    if (now - last > RATE[m] && alive < 55) { last = now; spawn(m, ring.offsetWidth / 2); }
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+  motes = { wrap, stop() { cancelAnimationFrame(raf); wrap.remove(); } };
+}
+// meteor: космос — звёзды на двух канвасах + метеоры с хвостами
+let space = null;
+function stopSpace() { if (space) { space.stop(); space = null; } }
+function startSpace() {
+  if (space) return;
+  const hero = document.getElementById('heroCard');
+  if (!hero || !ring) return;
+  let cardCv = document.createElement('canvas'); cardCv.className = 'meteor-space';
+  let dialCv = document.createElement('canvas'); dialCv.className = 'ring-space';
+  hero.insertBefore(cardCv, hero.firstChild);
+  ring.insertBefore(dialCv, ring.firstChild);
+  const cctx = cardCv.getContext('2d'), dctx = dialCv.getContext('2d');
+  const FPS = 45, DRIFT = 2.25;
+  const st = { w: 0, h: 0, dw: 0, dh: 0, color: '#6ee7b7', colorAt: 0,
+    cardStars: [], dialStars: [], cardM: [], dialM: [], cardSpawn: 0, dialSpawn: 0, last: 0, drawn: 0, raf: 0 };
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const cb = cardCv.getBoundingClientRect(), db = dialCv.getBoundingClientRect();
+    st.w = Math.round(cb.width); st.h = Math.round(cb.height);
+    st.dw = Math.round(db.width); st.dh = Math.round(db.height);
+    cardCv.width = st.w * dpr; cardCv.height = st.h * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dialCv.width = st.dw * dpr; dialCv.height = st.dh * dpr; dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const star = () => ({ x: rand(0, st.w), y: rand(0, st.h), r: rand(.4, 1.4), v: rand(5, 16), tw: rand(1.2, 4.5), ph: rand(0, 6.28), a: rand(.25, .85) });
+  for (let i = 0; i < 36; i++) st.cardStars.push(star());
+  for (let i = 0; i < 26; i++) st.dialStars.push(star());
+  const meteor = () => {
+    const ang = rand(0, Math.PI * 2);
+    return { x: rand(-30, st.w + 30), y: rand(-30, st.h + 30), dx: Math.cos(ang), dy: Math.sin(ang), v: rand(36, 84), tail: 0, maxTail: rand(34, 64), r: rand(1.2, 2.4), life: 0, ttl: rand(2.2, 4.5) };
+  };
+  function readColor() {
+    if (performance.now() - st.colorAt < 400) return;
+    st.colorAt = performance.now();
+    let c = getComputedStyle(ring).getPropertyValue('--anim').trim();
+    if (!c) c = getComputedStyle(ring).getPropertyValue('--ring').trim();
+    if (c && c !== 'none') st.color = c;
+  }
+  function drawStar(ctx, s, dt, t, w, h) {
+    s.x += Math.cos(DRIFT) * s.v * dt; s.y += Math.sin(DRIFT) * s.v * dt;
+    if (s.x < -2) s.x = w + 2; if (s.x > w + 2) s.x = -2;
+    if (s.y < -2) s.y = h + 2; if (s.y > h + 2) s.y = -2;
+    ctx.globalAlpha = s.a * (.55 + .45 * Math.sin(s.ph + t * s.tw));
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fillStyle = '#dbe9f5'; ctx.fill();
+  }
+  function stepMeteor(ctx, m, dt, w, h) {
+    m.life += dt; m.x += m.dx * m.v * dt; m.y += m.dy * m.v * dt;
+    m.tail = Math.min(m.maxTail, m.tail + m.v * dt);
+    if (m.life > m.ttl || m.x < -60 || m.x > w + 60 || m.y < -60 || m.y > h + 60) return false;
+    ctx.globalAlpha = 1; ctx.save();
+    ctx.shadowColor = st.color; ctx.shadowBlur = 9;
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.28); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.restore();
+    const tx = m.x - m.dx * m.tail, ty = m.y - m.dy * m.tail;
+    const gr = ctx.createLinearGradient(m.x, m.y, tx, ty);
+    gr.addColorStop(0, st.color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = .8; ctx.strokeStyle = gr; ctx.lineWidth = m.r * .9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tx, ty); ctx.stroke();
+    return true;
+  }
+  function dim(ctx, w, h) {
+    ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function tick(ts) {
+    if (!cardCv.isConnected) return;
+    st.raf = requestAnimationFrame(tick);
+    if (ts - st.drawn < 1000 / FPS) return;
+    const dt = Math.min(.1, (ts - st.last) / 1000 || .016);
+    st.last = ts; st.drawn = ts;
+    readColor();
+    const t = ts / 1000;
+    dim(cctx, st.w, st.h);
+    for (const s of st.cardStars) drawStar(cctx, s, dt, t, st.w, st.h);
+    if (ts > st.cardSpawn) { st.cardM.push(meteor()); st.cardSpawn = ts + rand(500, 1300); }
+    st.cardM = st.cardM.filter(m => stepMeteor(cctx, m, dt, st.w, st.h));
+    dim(dctx, st.dw, st.dh);
+    for (const s of st.dialStars) drawStar(dctx, s, dt, t, st.dw, st.dh);
+    if (ts > st.dialSpawn) { st.dialM.push(meteor()); st.dialSpawn = ts + rand(700, 1600); }
+    st.dialM = st.dialM.filter(m => stepMeteor(dctx, m, dt, st.dw, st.dh));
+  }
+  st.raf = requestAnimationFrame(tick);
+  const onRes = () => resize();
+  addEventListener('resize', onRes, { passive: true });
+  space = { stop() { cancelAnimationFrame(st.raf); removeEventListener('resize', onRes); cardCv.remove(); dialCv.remove(); } };
+}
+// swarm: светлячки на двух канвасах — блуждание + мигание
+let flies = null;
+function stopFlies() { if (flies) { flies.stop(); flies = null; } }
+function startFlies() {
+  if (flies) return;
+  const hero = document.getElementById('heroCard');
+  if (!hero || !ring) return;
+  let cardCv = document.createElement('canvas'); cardCv.className = 'fly-space';
+  let dialCv = document.createElement('canvas'); dialCv.className = 'ring-space';
+  hero.insertBefore(cardCv, hero.firstChild);
+  ring.insertBefore(dialCv, ring.firstChild);
+  const cctx = cardCv.getContext('2d'), dctx = dialCv.getContext('2d');
+  const FPS = 45;
+  const st = { w: 0, h: 0, dw: 0, dh: 0, color: '#6ee7b7', colorAt: 0, cardFlies: [], dialFlies: [], last: 0, drawn: 0, raf: 0 };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const cb = cardCv.getBoundingClientRect(), db = dialCv.getBoundingClientRect();
+    st.w = Math.round(cb.width); st.h = Math.round(cb.height);
+    st.dw = Math.round(db.width); st.dh = Math.round(db.height);
+    cardCv.width = st.w * dpr; cardCv.height = st.h * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dialCv.width = st.dw * dpr; dialCv.height = st.dh * dpr; dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const mk = () => ({ x: rand(0, st.w), y: rand(0, st.h), a: rand(0, 6.28), v: rand(7, 18), r: rand(1.2, 2.6), period: rand(1.8, 4.5), ph: rand(0, 6.28), wq: rand(.8, 2.2) });
+  for (let i = 0; i < 14; i++) st.cardFlies.push(mk());
+  for (let i = 0; i < 10; i++) st.dialFlies.push(mk());
+  function readColor() {
+    if (performance.now() - st.colorAt < 400) return;
+    st.colorAt = performance.now();
+    let c = getComputedStyle(ring).getPropertyValue('--anim').trim();
+    if (!c) c = getComputedStyle(ring).getPropertyValue('--ring').trim();
+    if (c && c !== 'none') st.color = c;
+  }
+  function step(ctx, fly, dt, t, w, h, maxR) {
+    fly.a += Math.sin(t * fly.wq + fly.ph) * dt * 1.6;
+    fly.x += Math.cos(fly.a) * fly.v * dt;
+    fly.y += Math.sin(fly.a) * fly.v * dt;
+    if (maxR > 0) {
+      const d = Math.hypot(fly.x - w / 2, fly.y - h / 2);
+      if (d > maxR) fly.a = Math.atan2(h / 2 - fly.y, w / 2 - fly.x) + rand(-.5, .5);
+    } else {
+      if (fly.x < -8) fly.x = w + 8; if (fly.x > w + 8) fly.x = -8;
+      if (fly.y < -8) fly.y = h + 8; if (fly.y > h + 8) fly.y = -8;
+    }
+    const pp = (t / fly.period + fly.ph) % 1;
+    const a = pp < .3 ? Math.pow(Math.sin((pp / .3) * 1.5708), 1.4) : Math.exp(-(pp - .3) * 5.5);
+    ctx.save();
+    ctx.globalAlpha = .07 + .93 * a;
+    ctx.shadowColor = st.color; ctx.shadowBlur = 2 + 6 * a;
+    ctx.fillStyle = st.color;
+    ctx.beginPath(); ctx.arc(fly.x, fly.y, fly.r * .95, 0, 6.28); ctx.fill();
+    ctx.globalAlpha = .25 + .75 * a;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(fly.x, fly.y, fly.r * .45, 0, 6.28); ctx.fill();
+    ctx.restore();
+  }
+  function tick(ts) {
+    if (!cardCv.isConnected) return;
+    st.raf = requestAnimationFrame(tick);
+    if (ts - st.drawn < 1000 / FPS) return;
+    const dt = Math.min(.1, (ts - st.last) / 1000 || .016);
+    st.last = ts; st.drawn = ts;
+    readColor();
+    const t = ts / 1000;
+    cctx.clearRect(0, 0, st.w, st.h);
+    for (const fly of st.cardFlies) step(cctx, fly, dt, t, st.w, st.h, 0);
+    dctx.clearRect(0, 0, st.dw, st.dh);
+    for (const fly of st.dialFlies) step(dctx, fly, dt, t, st.dw, st.dh, st.dw / 2 * .92);
+  }
+  st.raf = requestAnimationFrame(tick);
+  const onRes = () => resize();
+  addEventListener('resize', onRes, { passive: true });
+  flies = { stop() { cancelAnimationFrame(st.raf); removeEventListener('resize', onRes); cardCv.remove(); dialCv.remove(); } };
+}
+// rain: непрерывный дождь каплями разного размера на двух канвасах
+let rain = null;
+function stopRain() { if (rain) { rain.stop(); rain = null; } }
+function startRain() {
+  if (rain) return;
+  const hero = document.getElementById('heroCard');
+  if (!hero || !ring) return;
+  let cardCv = document.createElement('canvas'); cardCv.className = 'rain-space';
+  let dialCv = document.createElement('canvas'); dialCv.className = 'ring-space';
+  hero.insertBefore(cardCv, hero.firstChild);
+  ring.insertBefore(dialCv, ring.firstChild);
+  const cctx = cardCv.getContext('2d'), dctx = dialCv.getContext('2d');
+  const FPS = 45;
+  const st = { w: 0, h: 0, dw: 0, dh: 0, color: '#6ee7b7', colorAt: 0, cardDrops: [], dialDrops: [], last: 0, drawn: 0, raf: 0 };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const cb = cardCv.getBoundingClientRect(), db = dialCv.getBoundingClientRect();
+    st.w = Math.round(cb.width); st.h = Math.round(cb.height);
+    st.dw = Math.round(db.width); st.dh = Math.round(db.height);
+    cardCv.width = st.w * dpr; cardCv.height = st.h * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dialCv.width = st.dw * dpr; dialCv.height = st.dh * dpr; dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const mk = (fresh) => ({ x: rand(0, st.w), y: fresh ? rand(0, st.h) : rand(-st.h * .3, 0), v: rand(70, 170), r: rand(.8, 2.4), a: rand(.3, .85), drift: rand(-6, 6) });
+  for (let i = 0; i < 30; i++) st.cardDrops.push(mk(true));
+  for (let i = 0; i < 18; i++) st.dialDrops.push(mk(true));
+  function readColor() {
+    if (performance.now() - st.colorAt < 400) return;
+    st.colorAt = performance.now();
+    let c = getComputedStyle(ring).getPropertyValue('--anim').trim();
+    if (!c) c = getComputedStyle(ring).getPropertyValue('--ring').trim();
+    if (c && c !== 'none') st.color = c;
+  }
+  function step(ctx, d, dt, w, h) {
+    d.y += d.v * dt; d.x += d.drift * dt;
+    if (d.y > h + 6) { d.y = rand(-20, 0); d.x = rand(0, w); d.v = rand(70, 170); d.r = rand(.8, 2.4); d.a = rand(.3, .85); d.drift = rand(-6, 6); }
+    if (d.x < -4) d.x = w + 4; if (d.x > w + 4) d.x = -4;
+    ctx.globalAlpha = d.a;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r * .55, 0, 6.28); ctx.fill();
+    ctx.globalAlpha = d.a * .8;
+    ctx.fillStyle = st.color;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.28); ctx.fill();
+  }
+  function tick(ts) {
+    if (!cardCv.isConnected) return;
+    st.raf = requestAnimationFrame(tick);
+    if (ts - st.drawn < 1000 / FPS) return;
+    const dt = Math.min(.1, (ts - st.last) / 1000 || .016);
+    st.last = ts; st.drawn = ts;
+    readColor();
+    cctx.clearRect(0, 0, st.w, st.h);
+    for (const d of st.cardDrops) step(cctx, d, dt, st.w, st.h);
+    dctx.clearRect(0, 0, st.dw, st.dh);
+    for (const d of st.dialDrops) step(dctx, d, dt, st.dw, st.dh);
+  }
+  st.raf = requestAnimationFrame(tick);
+  const onRes = () => resize();
+  addEventListener('resize', onRes, { passive: true });
+  rain = { stop() { cancelAnimationFrame(st.raf); removeEventListener('resize', onRes); cardCv.remove(); dialCv.remove(); } };
+}
+// noise: матрица — колонки глифов на двух канвасах
+let mx = null;
+function stopMx() { if (mx) { mx.stop(); mx = null; } }
+function startMx() {
+  if (mx) return;
+  const hero = document.getElementById('heroCard');
+  if (!hero || !ring) return;
+  let cardCv = document.createElement('canvas'); cardCv.className = 'mx-space';
+  let dialCv = document.createElement('canvas'); dialCv.className = 'ring-space';
+  hero.insertBefore(cardCv, hero.firstChild);
+  ring.insertBefore(dialCv, ring.firstChild);
+  const cctx = cardCv.getContext('2d'), dctx = dialCv.getContext('2d');
+  const FPS = 45, CELL = 11, COL_W = 13;
+  const st = { w: 0, h: 0, dw: 0, dh: 0, color: '#6ee7b7', colorAt: 0, cardCols: [], dialCols: [], last: 0, drawn: 0, raf: 0 };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const cb = cardCv.getBoundingClientRect(), db = dialCv.getBoundingClientRect();
+    st.w = Math.round(cb.width); st.h = Math.round(cb.height);
+    st.dw = Math.round(db.width); st.dh = Math.round(db.height);
+    cardCv.width = st.w * dpr; cardCv.height = st.h * dpr; cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dialCv.width = st.dw * dpr; dialCv.height = st.dh * dpr; dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const mk = (w, h) => { const cols = []; const n = Math.max(3, Math.floor(w / COL_W)); for (let i = 0; i < n; i++) cols.push({ x: i * COL_W + rand(2, COL_W - 5), y: rand(-h, h), v: rand(55, 130), len: Math.floor(rand(4, 10)) }); return cols; };
+    st.cardCols = mk(st.w, st.h); st.dialCols = mk(st.dw, st.dh);
+  }
+  resize();
+  function readColor() {
+    if (performance.now() - st.colorAt < 400) return;
+    st.colorAt = performance.now();
+    let c = getComputedStyle(ring).getPropertyValue('--anim').trim();
+    if (!c) c = getComputedStyle(ring).getPropertyValue('--ring').trim();
+    if (c && c !== 'none') st.color = c;
+  }
+  function stepCol(ctx, col, dt, w, h) {
+    col.y += col.v * dt;
+    if (col.y - col.len * CELL > h) { col.y = rand(-h * .4, -CELL * 3); col.v = rand(55, 130); col.len = Math.floor(rand(4, 10)); }
+    for (let k = 0; k < col.len; k++) {
+      const gy = col.y - k * CELL;
+      if (gy < -CELL || gy > h + CELL) continue;
+      const fade = 1 - k / col.len;
+      ctx.globalAlpha = .38 * fade * fade;
+      ctx.fillStyle = st.color;
+      ctx.fillRect(col.x - 1.5, gy - 2.5, 3, 5);
+    }
+    if (col.y > 0 && col.y < h + CELL) {
+      ctx.globalAlpha = .95; ctx.fillStyle = '#ffffff';
+      ctx.fillRect(col.x - 1.5, col.y - 3, 3, 6);
+      ctx.globalAlpha = .5; ctx.fillStyle = st.color;
+      ctx.fillRect(col.x - 2.5, col.y - 4.5, 5, 9);
+    }
+  }
+  function dim(ctx, w, h) {
+    ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.07)'; ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function tick(ts) {
+    if (!cardCv.isConnected) return;
+    st.raf = requestAnimationFrame(tick);
+    if (ts - st.drawn < 1000 / FPS) return;
+    const dt = Math.min(.1, (ts - st.last) / 1000 || .016);
+    st.last = ts; st.drawn = ts;
+    readColor();
+    dim(cctx, st.w, st.h);
+    for (const col of st.cardCols) stepCol(cctx, col, dt, st.w, st.h);
+    dim(dctx, st.dw, st.dh);
+    for (const col of st.dialCols) stepCol(dctx, col, dt, st.dw, st.dh);
+  }
+  st.raf = requestAnimationFrame(tick);
+  const onRes = () => resize();
+  addEventListener('resize', onRes, { passive: true });
+  mx = { stop() { cancelAnimationFrame(st.raf); removeEventListener('resize', onRes); cardCv.remove(); dialCv.remove(); } };
+}
+// starburst: лучи отскакивают от стенок карточки и медленно тухнут
+let burst = null;
+function stopBurst() { if (burst) { burst.stop(); burst = null; } }
+function startBurst() {
+  if (burst) return;
+  const hero = document.getElementById('heroCard');
+  if (!hero) return;
+  let cv = document.createElement('canvas'); cv.className = 'burst-space';
+  hero.insertBefore(cv, hero.firstChild);
+  const ctx = cv.getContext('2d');
+  const FPS = 45;
+  const st = { w: 0, h: 0, cx: 0, cy: 0, rays: [], spawnAt: 0, color: '#6ee7b7', colorAt: 0, last: 0, drawn: 0, raf: 0 };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const box = cv.getBoundingClientRect();
+    st.w = Math.round(box.width); st.h = Math.round(box.height);
+    cv.width = st.w * dpr; cv.height = st.h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rr = ring.getBoundingClientRect();
+    st.cx = rr.left - box.left + rr.width / 2;
+    st.cy = rr.top - box.top + rr.height / 2;
+  }
+  resize();
+  function readColor() {
+    if (performance.now() - st.colorAt < 400) return;
+    st.colorAt = performance.now();
+    let c = getComputedStyle(ring).getPropertyValue('--anim').trim();
+    if (!c) c = getComputedStyle(ring).getPropertyValue('--ring').trim();
+    if (c && c !== 'none') st.color = c;
+  }
+  function tick(ts) {
+    if (!cv.isConnected) return;
+    st.raf = requestAnimationFrame(tick);
+    if (ts - st.drawn < 1000 / FPS) return;
+    const dt = Math.min(.1, (ts - st.last) / 1000 || .016);
+    st.last = ts; st.drawn = ts;
+    readColor();
+    ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.045)'; ctx.fillRect(0, 0, st.w, st.h);
+    ctx.globalCompositeOperation = 'source-over';
+    if (ts > st.spawnAt) {
+      const ang = rand(0, 6.28);
+      st.rays.push({ x: st.cx, y: st.cy, dx: Math.cos(ang), dy: Math.sin(ang), v: rand(60, 140), tail: 0, maxTail: rand(16, 30), r: rand(1, 2), life: 0, ttl: rand(4.5, 8.5) });
+      st.spawnAt = ts + rand(260, 640);
+    }
+    const alive = [];
+    for (const ray of st.rays) {
+      ray.life += dt;
+      const x0 = ray.x, y0 = ray.y;
+      ray.x += ray.dx * ray.v * dt; ray.y += ray.dy * ray.v * dt;
+      ray.tail = Math.min(ray.maxTail, ray.tail + ray.v * dt);
+      let bounced = false;
+      if (ray.x < 6 && ray.dx < 0) { ray.dx = -ray.dx; bounced = true; }
+      if (ray.x > st.w - 6 && ray.dx > 0) { ray.dx = -ray.dx; bounced = true; }
+      if (ray.y < 6 && ray.dy < 0) { ray.dy = -ray.dy; bounced = true; }
+      if (ray.y > st.h - 6 && ray.dy > 0) { ray.dy = -ray.dy; bounced = true; }
+      if (bounced) {
+        const j = rand(-.35, .35), c = Math.cos(j), sn = Math.sin(j);
+        const ndx = ray.dx * c - ray.dy * sn, ndy = ray.dx * sn + ray.dy * c;
+        ray.dx = ndx; ray.dy = ndy;
+      }
+      const k = ray.life / ray.ttl;
+      const fade = k < .55 ? 1 : Math.max(0, 1 - (k - .55) / .45);
+      const dim = k < .2 ? k / .2 : 1;
+      if (fade <= 0 || ray.life > ray.ttl) continue;
+      const tx = ray.x - ray.dx * ray.tail, ty = ray.y - ray.dy * ray.tail;
+      const gr = ctx.createLinearGradient(ray.x, ray.y, tx, ty);
+      gr.addColorStop(0, st.color); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = .85 * fade * dim;
+      ctx.strokeStyle = gr; ctx.lineWidth = ray.r; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ray.x, ray.y); ctx.stroke();
+      ctx.globalAlpha = fade * dim;
+      ctx.save(); ctx.shadowColor = st.color; ctx.shadowBlur = 8;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ray.x, ray.y, ray.r * .8, 0, 6.28); ctx.fill();
+      ctx.restore();
+      alive.push(ray);
+    }
+    st.rays = alive;
+  }
+  st.raf = requestAnimationFrame(tick);
+  const onRes = () => resize();
+  addEventListener('resize', onRes, { passive: true });
+  burst = { stop() { cancelAnimationFrame(st.raf); removeEventListener('resize', onRes); cv.remove(); } };
+}
+// garland: огоньки бегают по кольцам рандомно и мигают
+let gl = null;
+function stopGarland() { if (gl) { gl.stop(); gl = null; } }
+function startGarland() {
+  if (gl) return;
+  if (!ring) return;
+  let cv = document.createElement('canvas'); cv.className = 'ring-space';
+  ring.insertBefore(cv, ring.firstChild);
+  const ctx = cv.getContext('2d');
+  const FPS = 45;
+  const st = { w: 0, h: 0, bulbs: [], color: '#6ee7b7', colorAt: 0, last: 0, drawn: 0, raf: 0 };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const box = cv.getBoundingClientRect();
+    st.w = Math.round(box.width); st.h = Math.round(box.height);
+    cv.width = st.w * dpr; cv.height = st.h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const mk = () => ({ rad: rand(.32, .83) * (st.w / 2), ang: rand(0, 6.28), v: rand(.25, .8) * (Math.random() < .5 ? -1 : 1), r: rand(1.6, 2.8), period: rand(.9, 2.9), ph: rand(0, 6.28), wq: rand(.6, 1.6) });
+  for (let i = 0; i < 30; i++) st.bulbs.push(mk());
+  function readColor() {
+    if (performance.now() - st.colorAt < 400) return;
+    st.colorAt = performance.now();
+    let c = getComputedStyle(ring).getPropertyValue('--anim').trim();
+    if (!c) c = getComputedStyle(ring).getPropertyValue('--ring').trim();
+    if (c && c !== 'none') st.color = c;
+  }
+  function tick(ts) {
+    if (!cv.isConnected) return;
+    st.raf = requestAnimationFrame(tick);
+    if (ts - st.drawn < 1000 / FPS) return;
+    const dt = Math.min(.1, (ts - st.last) / 1000 || .016);
+    st.last = ts; st.drawn = ts;
+    readColor();
+    ctx.clearRect(0, 0, st.w, st.h);
+    const t = ts / 1000;
+    for (const b of st.bulbs) {
+      b.ang += (b.v + Math.sin(t * b.wq + b.ph) * .18) * dt;
+      const x = st.w / 2 + Math.cos(b.ang) * b.rad;
+      const y = st.h / 2 + Math.sin(b.ang) * b.rad;
+      const p = (t / b.period + b.ph) % 1;
+      const a = p < .3 ? Math.pow(Math.sin((p / .3) * 1.5708), 1.4) : Math.exp(-(p - .3) * 5.5);
+      ctx.save();
+      ctx.globalAlpha = .07 + .93 * a;
+      ctx.shadowColor = st.color; ctx.shadowBlur = 3 + 9 * a;
+      ctx.fillStyle = st.color;
+      ctx.beginPath(); ctx.arc(x, y, b.r * 1.5, 0, 6.28); ctx.fill();
+      ctx.globalAlpha = .25 + .75 * a;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(x, y, b.r * .5, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+  }
+  st.raf = requestAnimationFrame(tick);
+  const onRes = () => resize();
+  addEventListener('resize', onRes, { passive: true });
+  gl = { stop() { cancelAnimationFrame(st.raf); removeEventListener('resize', onRes); cv.remove(); } };
+}
+function setState(st) { document.body.dataset.state = st; apply(); }
+document.getElementById('prev').onclick = () => { i = (i - 1 + FX.length) % FX.length; apply(); };
+document.getElementById('next').onclick = () => { i = (i + 1) % FX.length; apply(); };
+document.getElementById('zoom').onclick = () => { zoomed = !zoomed; document.body.toggleAttribute('data-z', zoomed); apply(); };
+document.querySelectorAll('.rv-states button').forEach(b => b.onclick = () => setState(b.dataset.st));
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') document.getElementById('prev').click();
+  else if (e.key === 'ArrowRight') document.getElementById('next').click();
+  else if (e.key === '1') setState('chg');
+  else if (e.key === '2') setState('dis');
+  else if (e.key === '3') setState('float');
+  else if (e.key.toLowerCase() === 'z') document.getElementById('zoom').click();
+});
+const st = params.get('state');
+if (st) document.body.dataset.state = st;
+if (params.get('z')) { zoomed = true; document.body.setAttribute('data-z',''); }
+apply();
+</script>
+</body>
+</html>

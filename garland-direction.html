@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>garland — направление</title>
+<style>
+  body { margin:0; padding:14px; background:#0b1219; color:#e9f0f7; font:13px/1.4 system-ui; }
+  h1 { font-size:15px; margin:0 0 12px; color:#8aa0b4; }
+  .row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  figure { margin:0; background:#0d151e; border:1px solid rgba(255,255,255,.08); border-radius:14px; overflow:hidden; }
+  iframe { display:block; width:100%; height:390px; border:0; }
+  figcaption { padding:8px 10px; color:#9db0c2; font-size:12px; }
+</style></head><body>
+<h1>Garland — направление по току и скорость</h1>
+<div class="row">
+  <figure><iframe src="fx-garland.html"></iframe><figcaption>Заряд: край → центр</figcaption></figure>
+  <figure><iframe src="fx-garland-dis.html"></iframe><figcaption>Разряд: центр → край</figcaption></figure>
+  <figure><iframe src="fx-garland-fast.html"></iframe><figcaption>Заряд при большом токе: тот же путь, playbackRate 3</figcaption></figure>
+</div></body></html>
